@@ -87,7 +87,7 @@ indicators.
 | `npm test` | the logic |
 | `npm run build && npm run e2e` | a visit in Chrome, on the engine |
 | `npm run build && npm run hosted` | the same under the rules of a hosted engine: terms of use, limits, sleeping workspace |
-| `npm run models` | rebuilds `public/models.glb` with Blender: every model comes from `assets/models.py` |
+| `npm run models` | rebuilds `assets/models.glb` with Blender: every model comes from `assets/models.py` |
 
 ## Put it on a site
 
