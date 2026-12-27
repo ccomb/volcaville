@@ -115,8 +115,8 @@ Before opening it to the public:
 - **Licence.** Everyone who visits can read every process of every loaded database. Load only databases that may be
   shown to anyone. Databases whose licence, as recorded in the engine, refuses inventories or scores are left out, and
   terms of use to accept are shown first, but an engine that knows no licence refuses nothing.
-- **Load.** A visitor's first visit scores the whole database, once per impact category. The browser then keeps the
-  scores. Set `read_only`, `max_concurrent_scoring` and, if wanted, `max_batch_activities` in the engine's `[hosting]`.
+- **Load.** Each visit scores the whole database, once per impact category looked at. Set `read_only`,
+  `max_concurrent_scoring` and, if wanted, `max_batch_activities` in the engine's `[hosting]`.
 
 ## Code
 

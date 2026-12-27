@@ -42,6 +42,7 @@ export class Game {
   category: Category;
   case: Case | null = null;
   scores: Score[];
+  private readonly scored = new Map<Category, Score[]>();
   readonly world: World;
   private readonly p: Parts;
   private readonly input: Input;
@@ -149,21 +150,24 @@ export class Game {
   private async score(): Promise<void> {
     this.stop.abort();
     const { signal } = (this.stop = new AbortController());
-    const { base, book } = this.p, total = book.entries.length;
+    const { category, p: { base, book } } = this, total = book.entries.length;
     let shown = 0;
+    const show = (done: number, list: Score[]): void => {
+      if (signal.aborted) return;
+      this.scores = list;
+      this.hud.progress(done, total);
+      // Each growth of the city lasts about two seconds: let it end before the next.
+      if (done < total && performance.now() - shown < 2300) return;
+      shown = performance.now();
+      const next = ranks(this.units, list);
+      this.world.buildings.setRanks(next);
+      this.plan.paint(next);
+      this.hud.refresh();
+    };
+    const known = this.scored.get(category);
+    if (known) return show(total, known);
     try {
-      await scores(base, book, this.category, (done, list) => {
-        if (signal.aborted) return;
-        this.scores = list;
-        this.hud.progress(done, total);
-        // Each growth of the city lasts about two seconds: let it end before the next.
-        if (done < total && performance.now() - shown < 2300) return;
-        shown = performance.now();
-        const next = ranks(this.units, list);
-        this.world.buildings.setRanks(next);
-        this.plan.paint(next);
-        this.hud.refresh();
-      }, signal);
+      this.scored.set(category, await scores(base, book, category, show, signal));
     } catch (e) {
       if (signal.aborted) return;
       console.error(e);

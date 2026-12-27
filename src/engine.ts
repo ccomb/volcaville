@@ -20,7 +20,7 @@ export interface Database {
 /** Terms of use to accept before a database is read, and what they let its publisher count. */
 export interface Terms { database: string; text: string; fingerprint: string; usage: 'anonymous' | 'organizations' | null }
 export interface Category { id: string; name: string; unit: string; collection: string }
-export interface Catalogue { fingerprint: string; entries: Entry[] }
+export interface Catalogue { entries: Entry[] }
 
 export class EngineError extends Error {
   /** HTTP status, 0 when nothing answered. */
@@ -98,30 +98,23 @@ export function pickCategories(all: readonly Category[]): Category[] {
 
 const PAGE = 5000;
 export async function catalogue(db: string): Promise<Catalogue> {
-  type Page = { fingerprint: string; total: number; entries: Entry[] };
+  type Page = { total: number; entries: Entry[] };
   const page = (offset: number): Promise<Page> => ask(`/db/${seg(db)}/catalogue?limit=${PAGE}&offset=${offset}`);
   const first = await page(0);
   const rest = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(first.total / PAGE) - 1) }, (_, k) => page((k + 1) * PAGE)));
-  return { fingerprint: first.fingerprint, entries: [first, ...rest].flatMap((p) => p.entries) };
+  return { entries: [first, ...rest].flatMap((p) => p.entries) };
 }
 
 type Batch = { results: { processId: string; impacts: { results: { score: number | null }[] } }[] };
 
 /** Scores of every process for one category, handed over in batches as the engine computes them.
- * Kept in the browser afterwards, under the catalogue's fingerprint: edited data are scored again. */
+ * Never kept from one visit to the next: a score also moves with the databases linked to this one and with the
+ * method, and nothing the engine tells says when they changed. */
 export async function scores(
   db: string, book: Catalogue, category: Category, onBatch: (done: number, scores: Score[]) => void, signal: AbortSignal,
-): Promise<void> {
+): Promise<Score[]> {
   const ids = book.entries.map((e) => e.processId);
   const out: Score[] = new Array(ids.length).fill(undefined);
-  const key = `https://volcaville.invalid/${[db, book.fingerprint, category.collection, category.id].map(seg).join('/')}`;
-  // No cache outside a secure context: the city is then scored at each visit.
-  const cache = await globalThis.caches?.open('volcaville-scores-1').catch(() => undefined);
-  const known = await cache?.match(key);
-  if (known) {
-    const kept = (await known.json()) as Score[];
-    if (kept.length === ids.length) { onBatch(ids.length, kept); return; }
-  }
   // A hosted engine may refuse large batches, and an older one does not tell.
   const { max_batch_activities } = await ask<{ max_batch_activities: number | null }>('/hosting').catch(() => ({ max_batch_activities: null }));
   const size = Math.max(1, Math.min(600, max_batch_activities ?? 400));
@@ -141,7 +134,7 @@ export async function scores(
     done += batch.length;
     onBatch(done, out);
   }
-  await cache?.put(key, new Response(JSON.stringify(out))).catch(() => undefined); // full disk: compute again next time
+  return out;
 }
 
 export interface Share { contribution: number; share: number }

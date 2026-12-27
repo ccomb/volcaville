@@ -11,6 +11,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, loc
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+let batches = 0;
+page.on('request', (r) => { if (r.method() === 'POST' && /\/db\/[^/]+\/impacts\//.test(r.url())) batches++; });
 
 const game = (f, a) => page.evaluate(f, a);
 const until = (f, a, timeout = 20000) => page.waitForFunction(f, a, { timeout });
@@ -99,6 +101,18 @@ try {
   await game(() => volcaville.enter(volcaville.case.culprit, 'door'));
   await page.waitForFunction(() => volcaville.case?.solved && document.querySelector('.brief'), null, { timeout: 20000 });
   await done('map, and a case solved');
+
+  const [here, other] = await game(() => volcaville.p.categories.map((c) => c.id));
+  await game((id) => volcaville.setCategory(id), other);
+  await until(() => volcaville.scored.size === 2, null, 300000);
+  const asked = batches;
+  await game((id) => volcaville.setCategory(id), here);
+  assert.equal(await game(() => volcaville.scores === volcaville.scored.get(volcaville.category)), true);
+  assert.equal(batches, asked, 'a category already seen is not asked again');
+  await page.reload();
+  await until(() => window.volcaville?.scored.size === 1, null, 300000);
+  assert.ok(batches > asked, 'the data may have changed since: a new visit asks the engine again');
+  await done('another impact category, back, and a new visit');
 
   assert.deepEqual(errors, []);
   await done('not one error in the console');
