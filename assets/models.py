@@ -1,4 +1,4 @@
-"""Builds public/models.glb: vehicles, trees, street furniture and the giant objects on the roofs.
+"""Builds assets/models.glb: vehicles, trees, street furniture and the giant objects on the roofs.
 
     blender --background --python assets/models.py
 
@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 PLAIN, TINT, GLOW = 1.0, 0.5, 0.0
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "models.glb")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models.glb")
 random.seed(7)
 
 WHITE, CREAM, GREY, DARK, BLACK = "#eef0ee", "#e9dfc7", "#8d949a", "#3c4650", "#1c2127"

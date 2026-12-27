@@ -65,7 +65,7 @@ export function painted(walking = false): THREE.MeshStandardMaterial {
 
 export type Models = Map<string, THREE.BufferGeometry>;
 export async function loadModels(): Promise<Models> {
-  const { scene } = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}models.glb`);
+  const { scene } = await new GLTFLoader().loadAsync(new URL('../../assets/models.glb', import.meta.url).href);
   const models: Models = new Map();
   scene.traverse((o) => { if (o instanceof THREE.Mesh) models.set(o.name, o.geometry); });
   return models;
