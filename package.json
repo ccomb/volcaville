@@ -1,0 +1,26 @@
+{
+  "name": "volcaville",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Walk through a life cycle assessment database as a 3D city, on a live Volca engine",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
+    "e2e": "node tests/e2e.mjs",
+    "hosted": "node tests/hosted.mjs",
+    "models": "blender --background --python assets/models.py"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
