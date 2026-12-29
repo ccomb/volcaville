@@ -67,6 +67,9 @@ try {
     });
     assert.equal(await back(), `${base}/activity/${next}`, 'a process that opens during the pause: back to that one');
     await shot(page, 'paused');
+    const hall = await page.evaluateHandle(() => volcaville.paused.hall);
+    await page.locator('.fields select').nth(1).selectOption({ index: 1 });
+    assert.ok(await page.evaluate((before) => volcaville.paused.hall !== before, hall), 'another category, chosen in a building, redraws its shares');
     await page.keyboard.press('Escape');
     await page.keyboard.press('x');
     await page.waitForFunction(() => volcaville.place.at === 'street');

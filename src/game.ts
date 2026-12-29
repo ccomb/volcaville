@@ -144,7 +144,8 @@ export class Game {
     this.hud.mission(null, '');
     this.world.arcs.clear();
     void this.score();
-    if (this.place.at === 'hall') this.furnish(this.place.hall.visit, this.place.lot, false);
+    const at = this.paused ?? this.place; // the category is chosen in the pause menu
+    if (at.at === 'hall') this.furnish(at.hall.visit, at.lot, false);
   }
 
   private async score(): Promise<void> {
