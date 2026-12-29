@@ -75,7 +75,8 @@ try {
   await until(() => volcaville.place.at === 'street');
   await done('back, inventory, and out');
 
-  await page.mouse.click(640, 300);
+  // Once the game has the mouse, a click opens the door in front.
+  if (!(await game(() => !!document.pointerLockElement))) await page.mouse.click(640, 300);
   await until(() => document.pointerLockElement);
   await game(() => document.exitPointerLock()); // what the browser does on Escape
   await until(() => volcaville.place.at === 'title');
