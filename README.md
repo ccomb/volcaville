@@ -37,6 +37,9 @@ Any database the engine reads can be visited, yours included: the page talks to 
 | N | let time go by, until night if you like |
 | H, Esc | help, pause |
 
+On app.volca.run, the first screen and the pause menu lead back to Volca: to the page of the process whose building you are
+in, or to the list of processes. On an engine of your own there is no such link, since the page does not know where Volca is.
+
 On a touch screen: slide on the left to walk, on the right to look, hold ⬆ to fly.
 
 ### What the city says

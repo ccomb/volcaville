@@ -222,6 +222,7 @@ export class Game {
     this.input.active = false;
     this.input.release();
     this.input.unlock();
+    this.p.title.process = this.paused.at === 'hall' ? this.paused.hall.visit.processId : null;
     this.p.title.show(true);
     this.hud.root.hidden = true;
     this.place = { at: 'title' };

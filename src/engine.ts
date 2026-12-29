@@ -52,6 +52,11 @@ async function ask<T>(path: string, init?: RequestInit): Promise<T> {
 
 const seg = encodeURIComponent;
 
+/** Volca's own page on what the visitor is looking at: the process they are in, or the processes of the base.
+ * Made from the address, not from the page before: whoever came by a link has none, or the site's. */
+export const pageOf = (space: string, db: string, process: string | null): string =>
+  space + (db ? `/db/${seg(db)}/${process ? `activity/${seg(process)}` : 'activities'}` : '/');
+
 /** A public engine counts what one address asks in a minute: past it, wait and ask again. */
 export async function patiently<T>(request: () => Promise<T>, signal: AbortSignal, pause = 10_000): Promise<T> {
   for (let tries = 0; ; tries++) {

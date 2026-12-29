@@ -50,8 +50,23 @@ try {
     assert.equal(await page.locator('.credit a[href="/signup"]').count(), 1);
     assert.ok(asked.length > 5);
     await shot(page, 'public');
+    const back = () => page.locator('.back').getAttribute('href');
+    const base = await page.evaluate(() => `/@volca/shared/db/${volcaville.p.base}`);
+    assert.equal(await back(), `${base}/activities`);
+    await page.click('.go');
+    const id = await page.evaluate(async () => { const id = volcaville.p.book.entries[0].processId; await volcaville.enter(id, 'street'); return id; });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => volcaville.place.at === 'title');
+    assert.equal(await back(), `${base}/activity/${id}`, 'paused in a building: back to its process');
+    await shot(page, 'paused');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('x');
+    await page.waitForFunction(() => volcaville.place.at === 'street');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => volcaville.place.at === 'title');
+    assert.equal(await back(), `${base}/activities`, 'out in the street again');
     await close();
-    console.log(`ok - public engine: terms accepted, city whole after ${refused} refusals for haste`);
+    console.log(`ok - public engine: terms accepted, city whole after ${refused} refusals for haste, and the way back`);
   }
   for (const [status, words, link] of [[503, 'asleep', '/@ada/lab/'], [401, 'account', '/login?next=%2F%40ada%2Flab%2Fcity%2F']]) {
     const { page, close } = await visit('/@ada/lab', () => [status, { error: 'no' }]);
@@ -59,6 +74,7 @@ try {
     assert.match(await page.locator('.trouble').innerText(), new RegExp(words));
     assert.equal(await page.locator('.trouble a').getAttribute('href'), link);
     assert.equal(await page.locator('.credit a[href="/signup"]').count(), 0);
+    assert.equal(await page.locator('.back').getAttribute('href'), '/@ada/lab/');
     await shot(page, String(status));
     await close();
     console.log(`ok - private engine answering ${status}: says why, and where to go`);

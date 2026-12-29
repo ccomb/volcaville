@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addresses, planCity, type Entry } from '../src/city/plan.ts';
-import { baseFor, EngineError, latest, patiently, pickCategories, spaceOf, toVisit, type RawActivity, type RawConsumers, type RawExchange, type RawImpacts } from '../src/engine.ts';
+import { baseFor, EngineError, latest, pageOf, patiently, pickCategories, spaceOf, toVisit, type RawActivity, type RawConsumers, type RawExchange, type RawImpacts } from '../src/engine.ts';
 import { figure, linked, percent, unitOf } from '../src/format.ts';
 import { arrange } from '../src/interior.ts';
 import { candidates } from '../src/mission.ts';
@@ -146,6 +146,12 @@ test('the page calls the engine its own address names', () => {
   assert.equal(baseFor('/@ada/lab/city/index.html'), '/@ada/lab/api/v1');
   assert.equal(baseFor('/@volca/shared/city/'), '/@volca/shared/api/v1');
   for (const elsewhere of ['/', '/volcaville/', '/@ada', '/demo/@ada/lab/']) assert.equal(baseFor(elsewhere), '/api/v1');
+});
+
+test('the way back to Volca opens what the visitor is looking at', () => {
+  assert.equal(pageOf('/@ada/lab', 'agribalyse', null), '/@ada/lab/db/agribalyse/activities');
+  assert.equal(pageOf('/@ada/lab', 'my base #2', 'a1_b2'), '/@ada/lab/db/my%20base%20%232/activity/a1_b2');
+  assert.equal(pageOf('/@ada/lab', '', null), '/@ada/lab/');
 });
 
 test('an engine that says "too many requests" is asked again, any other refusal is not', async () => {

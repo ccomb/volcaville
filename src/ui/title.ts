@@ -1,4 +1,4 @@
-import { accept, SPACE, type Category, type Database, type Terms } from '../engine.ts';
+import { accept, pageOf, SPACE, type Category, type Database, type Terms } from '../engine.ts';
 import { linked } from '../format.ts';
 import { categoryName, current, speak, t, type Key, type Lang } from '../i18n.ts';
 import { set, settings } from '../settings.ts';
@@ -16,6 +16,8 @@ export class Title {
   categories: Category[] = [];
   base = '';
   category = '';
+  /** The process whose building the visitor stands in, when paused there. */
+  process: string | null = null;
   ready = false;
   begun = false;
   trouble: Trouble | null = null;
@@ -39,6 +41,7 @@ export class Title {
     const rights = licence?.name ? [link ? away(link, licence.name) : licence.name] : licence?.text ? written(licence.text) : [];
     const n = (v: number): string => v.toLocaleString(current());
     this.root.replaceChildren(h('div', {},
+      SPACE ? h('a', { class: 'back', href: pageOf(SPACE, this.base, this.process) }, t('backToVolca')) : null,
       h('h1', {}, 'Volcaville'), h('p', { class: 'tag' }, this.begun ? t('menu') : t('tagline')), this.begun ? null : h('p', { class: 'pitch' }, t('pitch')),
       this.trouble && this.alarm(this.trouble),
       h('div', { class: 'fields' },

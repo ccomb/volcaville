@@ -23,6 +23,7 @@ kbd { font: 600 12px/1 Inter, system-ui, sans-serif; display: inline-block; min-
 .title { position: absolute; inset: 0; pointer-events: auto; display: grid; align-content: safe center; padding: 4vh 6vw; background: linear-gradient(90deg, rgba(10, 18, 26, .9), rgba(10, 18, 26, .55) 42%, transparent 74%); overflow: auto; }
 .title > div { max-width: 480px; }
 .title h1 { font-weight: 800; font-size: clamp(44px, 8vw, 92px); line-height: .95; margin: 0 0 14px; letter-spacing: -.035em; }
+.title .back { display: inline-block; padding: 8px 0; margin-bottom: 10px; font-weight: 600; }
 .title .tag { font-size: 20px; font-weight: 600; margin: 0 0 8px; }
 .title .pitch { color: #cbd7e0; margin: 0 0 22px; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
