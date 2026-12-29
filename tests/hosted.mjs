@@ -58,6 +58,14 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => volcaville.place.at === 'title');
     assert.equal(await back(), `${base}/activity/${id}`, 'paused in a building: back to its process');
+    await page.keyboard.press('Escape');
+    const next = await page.evaluate(async () => {
+      const id = volcaville.p.book.entries[1].processId, arrived = volcaville.enter(id, 'door');
+      volcaville.pause(); // the browser takes the mouse back at any time, a door half open included
+      await arrived;
+      return id;
+    });
+    assert.equal(await back(), `${base}/activity/${next}`, 'a process that opens during the pause: back to that one');
     await shot(page, 'paused');
     await page.keyboard.press('Escape');
     await page.keyboard.press('x');

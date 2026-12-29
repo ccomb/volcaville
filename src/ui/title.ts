@@ -16,14 +16,12 @@ export class Title {
   categories: Category[] = [];
   base = '';
   category = '';
-  /** The process whose building the visitor stands in, when paused there. */
-  process: string | null = null;
   ready = false;
   begun = false;
   trouble: Trouble | null = null;
   /** Terms of use to accept before the city opens. */
   terms: Terms[] = [];
-  private readonly on: { start(): void; category(id: string): void; language(): void; sound(on: boolean): void };
+  private readonly on: { start(): void; category(id: string): void; language(): void; sound(on: boolean): void; process(): string | null };
 
   constructor(on: Title['on']) { this.on = on; this.draw(); }
 
@@ -41,7 +39,7 @@ export class Title {
     const rights = licence?.name ? [link ? away(link, licence.name) : licence.name] : licence?.text ? written(licence.text) : [];
     const n = (v: number): string => v.toLocaleString(current());
     this.root.replaceChildren(h('div', {},
-      SPACE ? h('a', { class: 'back', href: pageOf(SPACE, this.base, this.process) }, t('backToVolca')) : null,
+      SPACE ? h('a', { class: 'back', href: pageOf(SPACE, this.base, this.on.process()) }, t('backToVolca')) : null,
       h('h1', {}, 'Volcaville'), h('p', { class: 'tag' }, this.begun ? t('menu') : t('tagline')), this.begun ? null : h('p', { class: 'pitch' }, t('pitch')),
       this.trouble && this.alarm(this.trouble),
       h('div', { class: 'fields' },

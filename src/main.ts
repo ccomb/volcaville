@@ -16,6 +16,7 @@ const title = new Title({
   category: (id) => game?.setCategory(id),
   language: () => game?.relabel(),
   sound: (on) => game?.sound.toggle(on),
+  process: () => game?.process ?? null,
 });
 ui.append(title.root);
 

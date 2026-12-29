@@ -216,13 +216,17 @@ export class Game {
     stage.renderer.domElement.focus();
   }
   private paused: Place | null = null;
+  /** The process whose building the visitor is in, paused or not. */
+  get process(): string | null {
+    const at = this.paused ?? this.place;
+    return at.at === 'hall' ? at.hall.visit.processId : null;
+  }
   private pause(): void {
     if (this.place.at === 'title') return;
     this.paused = this.place;
     this.input.active = false;
     this.input.release();
     this.input.unlock();
-    this.p.title.process = this.paused.at === 'hall' ? this.paused.hall.visit.processId : null;
     this.p.title.show(true);
     this.hud.root.hidden = true;
     this.place = { at: 'title' };
@@ -383,6 +387,7 @@ export class Game {
       if (how !== 'back') this.trail.push(id);
       this.driving = false;
       this.furnish(v, lot, true);
+      if (this.paused) this.p.title.show(true); // opened during a pause: the way back leads there
       this.discover(lot);
       if (this.goal === lot) this.guide(null);
       if (this.case && !this.case.solved) void this.follow(id, how);
